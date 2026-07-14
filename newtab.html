@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>风力清新狂 · 新标签页</title>
+  <!-- 预连接关键资源（非阻塞） -->
+  <link rel="preconnect" href="https://picsum.photos" crossorigin />
+  <link rel="preconnect" href="https://api.open-meteo.com" />
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com" crossorigin />
+  <!-- 本地 CSS 同步加载（体积小，关键渲染） -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <!-- 字体异步加载（不阻塞首屏；系统字体先显示，字体加载完后再切换） -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Noto+Sans+SC:wght@400;500;700&display=swap" onload="this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Noto+Sans+SC:wght@400;500;700&display=swap" /></noscript>
+</head>
+<body data-theme="mint" data-fontsize="comfortable" data-layout="comfortable">
+
+  <!-- ===== 背景层 ===== -->
+  <div id="bg-layer">
+    <div id="bg-img" class="bg-img"></div>
+    <div id="bg-blur" class="bg-blur"></div>
+    <div id="bg-darken" class="bg-darken"></div>
+    <div id="bg-color-temp" class="bg-color-temp"></div>
+    <canvas id="particles"></canvas>
+  </div>
+
+  <!-- 涟漪层 -->
+  <div id="ripple-layer"></div>
+
+  <!-- ===== 主应用 ===== -->
+  <div id="app">
+
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <div class="top-left">
+        <button class="chip" id="checkin-btn" title="每日签到">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          <span>签到</span>
+        </button>
+        <div class="date-mini" id="top-date">—</div>
+      </div>
+      <div class="top-center">
+        <div class="brand">风力清新狂</div>
+      </div>
+      <div class="top-right">
+        <button class="icon-btn" id="minimal-btn" title="极简模式（M）">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M3 5h18v2H3zm0 12h18v2H3z"/></svg>
+        </button>
+        <button class="icon-btn" id="fullscreen-btn" title="全屏模式（F）">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 7h-3v2h5v-5h-2zM14 5v2h3v3h2V5z"/></svg>
+        </button>
+        <button class="icon-btn" id="settings-btn" title="设置（Ctrl+,）">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 中心英雄区：时钟 + 问候 + 搜索 -->
+    <section class="hero" id="hero">
+      <div class="greeting" id="greeting">你好</div>
+      <div class="clock" id="clock">
+        <span class="clock-hm" id="clock-hm">00:00</span>
+        <span class="clock-s" id="clock-s">00</span>
+      </div>
+      <div class="date-info" id="date-info">
+        <span id="date-ymd">—</span>
+        <span class="dot">·</span>
+        <span id="date-week">—</span>
+        <span class="dot">·</span>
+        <span id="date-lunar">—</span>
+      </div>
+
+      <!-- 搜索栏 -->
+      <div class="search-wrap" id="search-wrap">
+        <div class="engine-switch">
+          <button class="engine-chip active" data-engine="google" title="Google">G</button>
+          <button class="engine-chip" data-engine="bing" title="Bing">b</button>
+          <button class="engine-chip" data-engine="baidu" title="百度">百</button>
+          <button class="engine-chip" data-engine="duckduckgo" title="DuckDuckGo">D</button>
+        </div>
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input type="text" id="search-input" placeholder="搜点啥吧 · Ctrl+K 聚焦" autocomplete="off" spellcheck="false" />
+          <button class="search-clear" id="search-clear" title="清空" style="display:none">×</button>
+          <div class="search-hint"><kbd>Ctrl</kbd>+<kbd>K</kbd></div>
+        </div>
+        <ul class="suggest-list" id="suggest-list"></ul>
+      </div>
+    </section>
+
+    <!-- 组件网格 -->
+    <section class="components-grid" id="components-grid">
+
+      <!-- 天气卡 -->
+      <div class="card weather-card" data-component="weather">
+        <div class="card-head">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg>
+            <span>天气</span>
+          </div>
+          <button class="card-action" id="weather-refresh" title="刷新天气">↻</button>
+        </div>
+        <div class="weather-main">
+          <div class="weather-icon" id="weather-icon"></div>
+          <div class="weather-info">
+            <div class="weather-temp" id="weather-temp">—°</div>
+            <div class="weather-desc" id="weather-desc">加载中</div>
+            <div class="weather-wind" id="weather-wind">
+              <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M9.5 4A2.5 2.5 0 0 1 12 6.5 2.5 2.5 0 0 1 9.5 9H2v2h7.5a4.5 4.5 0 0 0 4.5-4.5A4.5 4.5 0 0 0 9.5 2 4.5 4.5 0 0 0 5 6.5h2A2.5 2.5 0 0 1 9.5 4M19 12H2v2h17a3 3 0 0 1 0 6 3 3 0 0 1-3-3h-2a5 5 0 0 0 5 5 5 5 0 0 0 5-5 5 5 0 0 0-5-5z"/></svg>
+              <span id="weather-wind-text">风力 —</span>
+            </div>
+          </div>
+        </div>
+        <div class="weather-city">
+          <input type="text" id="weather-city-input" placeholder="输入城市名（如：北京）回车" />
+          <span id="weather-city-name">—</span>
+        </div>
+        <div class="weather-forecast" id="weather-forecast"></div>
+      </div>
+
+      <!-- 待办卡 -->
+      <div class="card todo-card" data-component="todo">
+        <div class="card-head">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+            <span>待办便签</span>
+          </div>
+          <div class="todo-tabs">
+            <button class="tab active" data-cat="today">今日</button>
+            <button class="tab" data-cat="work">工作</button>
+            <button class="tab" data-cat="personal">个人</button>
+          </div>
+        </div>
+        <div class="todo-add">
+          <input type="text" id="todo-input" placeholder="添加待办，回车保存" />
+          <select id="todo-priority" title="优先级">
+            <option value="high">高</option>
+            <option value="medium" selected>中</option>
+            <option value="low">低</option>
+          </select>
+          <button id="todo-add-btn">+</button>
+        </div>
+        <ul class="todo-list" id="todo-list"></ul>
+        <div class="todo-footer">
+          <span id="todo-count">0 项</span>
+          <button class="link-btn" id="todo-clear-done">清除已完成</button>
+        </div>
+      </div>
+
+      <!-- 统计卡 -->
+      <div class="card stats-card" data-component="stats">
+        <div class="card-head">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+            <span>今日数据</span>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-num" id="stat-opens">0</div>
+            <div class="stat-label">打开次数</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" id="stat-done">0</div>
+            <div class="stat-label">完成待办</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num wind" id="stat-wind">—</div>
+            <div class="stat-label">风力指数</div>
+          </div>
+        </div>
+        <div class="stat-streak" id="stat-streak">
+          <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.6 4 10.03 4 12.7c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
+          <span>已连续签到 <b id="stat-streak-num">0</b> 天</span>
+        </div>
+      </div>
+
+      <!-- 励志语录卡（可翻转） -->
+      <div class="card quote-card" data-component="quotes" id="quote-card">
+        <div class="flip-inner" id="quote-flip">
+          <div class="flip-face flip-front">
+            <svg class="quote-mark" viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M7.17 17q1.49 0 2.66-1.06t1.17-2.66q0-1.6-1.17-2.66T7.17 9.55q-.42 0-.85.12t-.74.29q.18-1.83 1.45-3.16T10.39 5V3q-2.97.51-4.68 2.79T4 11.07v2.21q0 1.6 1.17 2.66T7.17 17m9 0q1.49 0 2.66-1.06t1.17-2.66q0-1.6-1.17-2.66T16.17 9.55q-.42 0-.85.12t-.74.29q.18-1.83 1.45-3.16T19.39 5V3q-2.97.51-4.68 2.79T13 11.07v2.21q0 1.6 1.17 2.66T16.17 17"/></svg>
+            <div class="quote-text" id="quote-text">让风带走疲惫，让光照亮前路</div>
+            <div class="quote-author" id="quote-author">— 清新语录</div>
+            <div class="quote-hint">点击翻转</div>
+          </div>
+          <div class="flip-face flip-back">
+            <div class="quote-back-title">今日风力签</div>
+            <div class="quote-back-num" id="quote-back-num">42</div>
+            <div class="quote-back-desc" id="quote-back-desc">微风拂面</div>
+            <div class="quote-back-date" id="quote-back-date">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 书签区 -->
+    <section class="bookmarks-section" id="bookmarks-section" data-component="bookmarks">
+      <div class="bookmarks-head">
+        <div class="bookmarks-tabs" id="bookmarks-tabs">
+          <button class="tab active" data-group="all">全部</button>
+          <button class="tab" data-group="工作">工作</button>
+          <button class="tab" data-group="娱乐">娱乐</button>
+          <button class="tab" data-group="学习">学习</button>
+        </div>
+        <div class="bookmarks-actions">
+          <button class="link-btn" id="import-bookmarks-btn">导入浏览器书签</button>
+          <button class="icon-btn small" id="add-bookmark-btn" title="添加书签">
+            <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="bookmarks-grid" id="bookmarks-grid"></div>
+    </section>
+
+    <!-- 浮动工具栏 -->
+    <div class="floating-tools" id="floating-tools" data-component="tools">
+      <button class="tool-btn" data-tool="calculator" title="计算器">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m0 2v4h10V4H7m0 6v2h2v-2H7m4 0v2h2v-2h-2m4 0v2h2v-2h-2m-8 4v2h2v-2H7m4 0v2h2v-2h-2m4 0v2h2v-2h-2m-8 4v2h2v-2H7m4 0v2h2v-2h-2m4 0v2h2v-2h-2z"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="pomodoro" title="番茄钟">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.56 19.42c.39.18.79.34 1.21.46l-.36-1.36A8 8 0 1 1 19.71 14h1.5A10 10 0 0 0 12 2M7 9v2h6V9H7m2 4v2h4v-2H9M21 16v-2h-1V8h1V6h-3v2h1v6h-1v2h-1v3h6v-3h-1z"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="noise" title="白噪音">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3m7.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 4.43v2.04c1.39.52 2.43 1.86 2.43 3.53s-1.04 3.01-2.43 3.53v2.04c2.59-.55 4.5-2.85 4.5-5.57S16.59 4.98 14 4.43z"/></svg>
+      </button>
+      <button class="tool-btn" data-tool="quotes" title="随机语录">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== 设置抽屉 ===== -->
+  <aside class="settings-drawer" id="settings-drawer">
+    <div class="drawer-head">
+      <h2>个性化设置</h2>
+      <button class="icon-btn" id="settings-close">×</button>
+    </div>
+    <div class="drawer-body">
+
+      <!-- 主题色 -->
+      <div class="setting-group">
+        <h3>主题色</h3>
+        <div class="theme-grid" id="theme-grid">
+          <button class="theme-swatch" data-theme="mint" style="--c1:#3DDC97;--c2:#5BC0EB"></button>
+          <button class="theme-swatch" data-theme="ocean" style="--c1:#5BC0EB;--c2:#0F4C81"></button>
+          <button class="theme-swatch" data-theme="sunset" style="--c1:#FFB74D;--c2:#FF6B6B"></button>
+          <button class="theme-swatch" data-theme="forest" style="--c1:#52B788;--c2:#1B4332"></button>
+          <button class="theme-swatch" data-theme="lavender" style="--c1:#B39DDB;--c2:#7E57C2"></button>
+          <button class="theme-swatch" data-theme="rose" style="--c1:#FF8FA3;--c2:#C9184A"></button>
+          <button class="theme-swatch" data-theme="aurora" style="--c1:#80FFB7;--c2:#7C4DFF"></button>
+          <button class="theme-swatch" data-theme="midnight" style="--c1:#3A506B;--c2:#1A2238"></button>
+        </div>
+      </div>
+
+      <!-- 字体大小 -->
+      <div class="setting-group">
+        <h3>字体大小</h3>
+        <div class="segment" id="fontsize-segment">
+          <button data-value="compact">紧凑</button>
+          <button data-value="comfortable" class="active">舒适</button>
+          <button data-value="wide">宽屏</button>
+        </div>
+      </div>
+
+      <!-- 布局模式 -->
+      <div class="setting-group">
+        <h3>布局模式</h3>
+        <div class="segment" id="layout-segment">
+          <button data-value="compact">紧凑</button>
+          <button data-value="comfortable" class="active">舒适</button>
+          <button data-value="wide">宽屏</button>
+        </div>
+      </div>
+
+      <!-- 背景设置 -->
+      <div class="setting-group">
+        <h3>动态背景</h3>
+        <label class="setting-row">
+          <span>模糊度</span>
+          <input type="range" id="bg-blur" min="0" max="20" step="1" value="0" />
+          <span class="value-label" id="bg-blur-val">0px</span>
+        </label>
+        <label class="setting-row">
+          <span>暗化</span>
+          <input type="range" id="bg-darken" min="0" max="0.8" step="0.05" value="0.3" />
+          <span class="value-label" id="bg-darken-val">30%</span>
+        </label>
+        <label class="setting-row">
+          <span>壁纸切换(秒)</span>
+          <input type="range" id="bg-interval" min="60" max="1800" step="60" value="300" />
+          <span class="value-label" id="bg-interval-val">5m</span>
+        </label>
+        <label class="setting-row switch">
+          <span>时段色温</span>
+          <input type="checkbox" id="bg-colortemp" checked />
+          <span class="switch-el"></span>
+        </label>
+      </div>
+
+      <!-- 粒子效果 -->
+      <div class="setting-group">
+        <h3>粒子飘动</h3>
+        <label class="setting-row switch">
+          <span>启用粒子</span>
+          <input type="checkbox" id="particle-enabled" checked />
+          <span class="switch-el"></span>
+        </label>
+        <label class="setting-row">
+          <span>类型</span>
+          <select id="particle-type">
+            <option value="leaves">落叶</option>
+            <option value="snow">雪花</option>
+            <option value="petals">花瓣</option>
+            <option value="bubbles">气泡</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span>数量</span>
+          <input type="range" id="particle-count" min="0" max="50" step="5" value="20" />
+          <span class="value-label" id="particle-count-val">20</span>
+        </label>
+      </div>
+
+      <!-- 组件开关 -->
+      <div class="setting-group">
+        <h3>组件显示</h3>
+        <label class="setting-row switch">
+          <span>时钟问候</span>
+          <input type="checkbox" id="comp-clock" checked />
+          <span class="switch-el"></span>
+        </label>
+        <label class="setting-row switch">
+          <span>搜索栏</span>
+          <input type="checkbox" id="comp-search" checked />
+          <span class="switch-el"></span>
+        </label>
+        <label class="setting-row switch">
+          <span>书签栏</span>
+          <input type="checkbox" id="comp-bookmarks" checked />
+          <span class="switch-el"></span>
+        </label>
+        <label class="setting-row switch">
+          <span>天气卡</span>
+          <input type="checkbox" id="comp-weather" checked />
+          <span class="switch-el"></span>
+        </label>
+        <label class="setting-row switch">
+          <span>待办便签</span>
+          <input type="checkbox" id="comp-todo" checked />
+          <span class="switch-el"></span>
+        </label>
+        <label class="setting-row switch">
+          <span>数据统计</span>
+          <input type="checkbox" id="comp-stats" checked />
+          <span class="switch-el"></span>
+        </label>
+        <label class="setting-row switch">
+          <span>励志语录</span>
+          <input type="checkbox" id="comp-quotes" checked />
+          <span class="switch-el"></span>
+        </label>
+        <label class="setting-row switch">
+          <span>浮动工具</span>
+          <input type="checkbox" id="comp-tools" checked />
+          <span class="switch-el"></span>
+        </label>
+      </div>
+
+      <!-- 搜索设置 -->
+      <div class="setting-group">
+        <h3>搜索与音效</h3>
+        <label class="setting-row switch">
+          <span>搜索联想</span>
+          <input type="checkbox" id="search-suggest" checked />
+          <span class="switch-el"></span>
+        </label>
+        <label class="setting-row switch">
+          <span>键盘音效</span>
+          <input type="checkbox" id="kb-sound" />
+          <span class="switch-el"></span>
+        </label>
+        <label class="setting-row switch">
+          <span>点击涟漪</span>
+          <input type="checkbox" id="ripple" checked />
+          <span class="switch-el"></span>
+        </label>
+        <label class="setting-row switch">
+          <span>鼠标视差</span>
+          <input type="checkbox" id="parallax" checked />
+          <span class="switch-el"></span>
+        </label>
+      </div>
+
+      <!-- 官方通知 -->
+      <div class="setting-group">
+        <h3>官方通知</h3>
+        <label class="setting-row switch">
+          <span>启用通知</span>
+          <input type="checkbox" id="notify-enabled" checked />
+          <span class="switch-el"></span>
+        </label>
+        <label class="setting-row">
+          <span>轮询间隔(秒)</span>
+          <input type="range" id="notify-interval" min="60" max="3600" step="60" value="600" />
+          <span class="value-label" id="notify-interval-val">10m</span>
+        </label>
+        <label class="setting-row">
+          <span>通知URL</span>
+          <input type="text" id="notify-url" class="text-input" placeholder="https://your-server.com/notification.json" style="flex:2;font-size:11px;height:30px;margin:0" />
+        </label>
+        <button class="btn" id="notify-test" style="margin-top:8px;width:100%;">立即拉取一次</button>
+      </div>
+
+      <!-- 问候语 -->
+      <div class="setting-group">
+        <h3>自定义问候语</h3>
+        <input type="text" class="text-input" id="g-morning" placeholder="早上好" maxlength="20" />
+        <input type="text" class="text-input" id="g-afternoon" placeholder="下午好" maxlength="20" />
+        <input type="text" class="text-input" id="g-evening" placeholder="晚上好" maxlength="20" />
+        <input type="text" class="text-input" id="g-custom" placeholder="自定义昵称（如：风信子）" maxlength="20" />
+      </div>
+
+      <!-- 自定义 CSS -->
+      <div class="setting-group">
+        <h3>自定义 CSS</h3>
+        <textarea id="custom-css" class="css-input" placeholder="/* 在此写自定义 CSS，即时生效 */" rows="4"></textarea>
+      </div>
+
+      <!-- 配置管理 -->
+      <div class="setting-group">
+        <h3>配置管理</h3>
+        <div class="btn-row">
+          <button class="btn" id="export-btn">导出配置</button>
+          <button class="btn" id="import-btn">导入配置</button>
+          <button class="btn danger" id="reset-btn">重置全部</button>
+        </div>
+        <input type="file" id="import-file" accept="application/json" style="display:none" />
+      </div>
+    </div>
+  </aside>
+  <div class="overlay" id="drawer-overlay"></div>
+
+  <!-- ===== 书签编辑弹层 ===== -->
+  <div class="modal" id="bookmark-modal">
+    <div class="modal-content">
+      <div class="modal-head">
+        <h3 id="bm-modal-title">添加书签</h3>
+        <button class="icon-btn" data-close>×</button>
+      </div>
+      <div class="modal-body">
+        <label class="form-row">
+          <span>名称</span>
+          <input type="text" id="bm-title" placeholder="如：Google" />
+        </label>
+        <label class="form-row">
+          <span>网址</span>
+          <input type="url" id="bm-url" placeholder="https://google.com" />
+        </label>
+        <label class="form-row">
+          <span>图标URL（可空）</span>
+          <input type="url" id="bm-icon" placeholder="https://.../favicon.ico" />
+        </label>
+        <label class="form-row">
+          <span>分组</span>
+          <select id="bm-group">
+            <option value="工作">工作</option>
+            <option value="娱乐">娱乐</option>
+            <option value="学习">学习</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close>取消</button>
+        <button class="btn primary" id="bm-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 工具弹层 ===== -->
+  <div class="modal" id="tools-modal">
+    <div class="modal-content tool-modal">
+      <div class="modal-head">
+        <h3 id="tool-title">工具</h3>
+        <button class="icon-btn" data-close>×</button>
+      </div>
+      <div class="modal-body" id="tool-body"></div>
+    </div>
+  </div>
+
+  <!-- 内嵌自定义 CSS 注入点 -->
+  <style id="custom-css-inject"></style>
+
+  <!-- 脚本：按依赖顺序加载 -->
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/clock.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/bookmarks.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/todo.js"></script>
+  <script src="js/tools.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/background-effect.js"></script>
+  <script src="js/easter-eggs.js"></script>
+  <script src="js/notification.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

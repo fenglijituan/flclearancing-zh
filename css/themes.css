@@ -1,0 +1,89 @@
+/* ============================================
+   themes.css - 8 套主题色
+   每套：--c1 主色 / --c2 副色 / --bg-base 深底
+   ============================================ */
+
+/* 薄荷清风（默认） */
+body[data-theme="mint"] {
+  --c1: #3DDC97;
+  --c2: #5BC0EB;
+  --c1-soft: rgba(61, 220, 151, 0.20);
+  --c2-soft: rgba(91, 192, 235, 0.20);
+  --bg-base: #102a2a;
+}
+
+/* 深海之蓝 */
+body[data-theme="ocean"] {
+  --c1: #5BC0EB;
+  --c2: #0F4C81;
+  --c1-soft: rgba(91, 192, 235, 0.20);
+  --c2-soft: rgba(15, 76, 129, 0.30);
+  --bg-base: #0a1929;
+}
+
+/* 暮光日落 */
+body[data-theme="sunset"] {
+  --c1: #FFB74D;
+  --c2: #FF6B6B;
+  --c1-soft: rgba(255, 183, 77, 0.22);
+  --c2-soft: rgba(255, 107, 107, 0.22);
+  --bg-base: #2a1410;
+}
+
+/* 森林晨曦 */
+body[data-theme="forest"] {
+  --c1: #52B788;
+  --c2: #1B4332;
+  --c1-soft: rgba(82, 183, 136, 0.20);
+  --c2-soft: rgba(27, 67, 50, 0.35);
+  --bg-base: #08160e;
+}
+
+/* 薰衣草夜 */
+body[data-theme="lavender"] {
+  --c1: #B39DDB;
+  --c2: #7E57C2;
+  --c1-soft: rgba(179, 157, 219, 0.22);
+  --c2-soft: rgba(126, 87, 194, 0.30);
+  --bg-base: #1a0e2e;
+}
+
+/* 玫瑰花园 */
+body[data-theme="rose"] {
+  --c1: #FF8FA3;
+  --c2: #C9184A;
+  --c1-soft: rgba(255, 143, 163, 0.22);
+  --c2-soft: rgba(201, 24, 74, 0.30);
+  --bg-base: #2a0a1a;
+}
+
+/* 极光绿紫 */
+body[data-theme="aurora"] {
+  --c1: #80FFB7;
+  --c2: #7C4DFF;
+  --c1-soft: rgba(128, 255, 183, 0.20);
+  --c2-soft: rgba(124, 77, 255, 0.25);
+  --bg-base: #0a0e2a;
+}
+
+/* 午夜深蓝 */
+body[data-theme="midnight"] {
+  --c1: #5C9CE5;
+  --c2: #1A2238;
+  --c1-soft: rgba(92, 156, 229, 0.20);
+  --c2-soft: rgba(26, 34, 56, 0.45);
+  --bg-base: #0a0f1c;
+}
+
+/* —— 主题切换平滑过渡 —— */
+body {
+  transition: background-color 0.6s var(--ease), color 0.4s ease;
+}
+.card, .chip, .icon-btn, .search-box, .engine-chip, .segment button,
+.btn, .theme-swatch, .modal-content, .settings-drawer, .tool-btn {
+  transition: background 0.4s var(--ease),
+              color 0.3s ease,
+              border-color 0.4s ease,
+              box-shadow 0.4s ease,
+              transform 0.25s var(--ease-bounce);
+}

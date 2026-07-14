@@ -1,0 +1,54 @@
+name: Build & Release
+
+# 触发条件：推送 v* 开头的 tag
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    name: Build Release Zip
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. 检出代码
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. 读取版本号
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(node -p "require('./manifest.json').version")
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "📋 Version: $VERSION"
+
+      # 3. 创建 zip 包
+      - name: Create zip
+        run: |
+          mkdir -p release
+          zip -r "release/flclearancing-zh-v${{ steps.version.outputs.version }}.zip" \
+            manifest.json newtab.html css js assets README.md LICENSE CHANGELOG.md \
+            -x "*.git*" "*.trae*" "docs/*" ".github/*"
+          echo "✅ Zip created"
+          ls -la release/
+
+      # 4. 计算校验和
+      - name: Generate checksum
+        run: |
+          cd release
+          sha256sum *.zip > checksums.txt
+          cat checksums.txt
+
+      # 5. 上传到 GitHub Release
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: 🍃 风力清新狂 v${{ steps.version.outputs.version }}
+          body_path: .github/release-template.md
+          files: |
+            release/flclearancing-zh-v${{ steps.version.outputs.version }}.zip
+            release/checksums.txt
+          draft: false
+          prerelease: false

@@ -1,0 +1,122 @@
+/* ============================================
+   base.css - 重置 / 变量 / 字体 / 全局
+   风力清新狂 · 浏览器扩展
+   ============================================ */
+
+/* —— 重置 —— */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: var(--fg);
+  /* 首屏防白屏：JS 未执行前显示渐变背景（壁纸加载完后被 #bg-layer 覆盖） */
+  background:
+    radial-gradient(at 20% 20%, rgba(61, 220, 151, 0.15) 0%, transparent 50%),
+    radial-gradient(at 80% 80%, rgba(91, 192, 235, 0.15) 0%, transparent 50%),
+    linear-gradient(135deg, #102a2a 0%, #1a2a3e 100%);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  position: relative;
+  overflow-y: auto;
+  transition: color 0.4s ease;
+}
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea, select { font-family: inherit; color: inherit; }
+input:focus, textarea:focus, select:focus { outline: none; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+
+/* —— 全局 CSS 变量（默认薄荷主题，由 themes.css 覆盖） —— */
+:root {
+  /* 主色（默认 = mint） */
+  --c1: #3DDC97;
+  --c2: #5BC0EB;
+  --c1-soft: rgba(61, 220, 151, 0.18);
+  --c2-soft: rgba(91, 192, 235, 0.18);
+
+  /* 前景 / 背景 */
+  --fg: #ffffff;
+  --fg-soft: rgba(255, 255, 255, 0.78);
+  --fg-mute: rgba(255, 255, 255, 0.55);
+  --bg-base: #1a1f2e;
+
+  /* 毛玻璃 */
+  --glass-bg: rgba(255, 255, 255, 0.10);
+  --glass-bg-strong: rgba(255, 255, 255, 0.16);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+
+  /* 尺寸 */
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* 间距 */
+  --gap: 16px;
+  --gap-sm: 8px;
+  --gap-lg: 24px;
+
+  /* 字体：系统字体优先（即时显示），Web 字体异步加载后切换 */
+  --font-display: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  --font-ui: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  --font-en: 'Fraunces', Georgia, 'Times New Roman', serif;
+
+  /* 字号缩放（由 data-fontsize 控制） */
+  --fs-clock: 144px;
+  --fs-greeting: 24px;
+  --fs-h1: 22px;
+  --fs-h2: 16px;
+  --fs-body: 14px;
+  --fs-small: 12px;
+
+  /* 动画 */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 字体大小档位 */
+body[data-fontsize="compact"] {
+  --fs-clock: 104px;
+  --fs-greeting: 20px;
+  --fs-h1: 18px;
+  --fs-body: 13px;
+  --fs-small: 11px;
+}
+body[data-fontsize="comfortable"] {
+  --fs-clock: 144px;
+  --fs-greeting: 24px;
+}
+body[data-fontsize="wide"] {
+  --fs-clock: 168px;
+  --fs-greeting: 28px;
+  --fs-h1: 24px;
+  --fs-body: 15px;
+}
+
+/* —— 滚动条 —— */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.32); }
+
+/* —— 选中文本 —— */
+::selection { background: var(--c1); color: #fff; }
+
+/* —— 隐藏滚动条 —— */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* —— 文字渲染优化 —— */
+.greeting, .clock, .brand, .weather-temp, .stat-num {
+  font-family: var(--font-display);
+  font-feature-settings: 'liga' 1, 'kern' 1;
+  text-rendering: optimizeLegibility;
+}

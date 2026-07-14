@@ -1,0 +1,181 @@
+/* ============================================
+   animations.css - 动画 / 粒子 / 涟漪 / 入场
+   ============================================ */
+
+/* 卡片入场 stagger */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.components-grid .card:nth-child(1) { animation-delay: 0.05s; }
+.components-grid .card:nth-child(2) { animation-delay: 0.10s; }
+.components-grid .card:nth-child(3) { animation-delay: 0.15s; }
+.components-grid .card:nth-child(4) { animation-delay: 0.20s; }
+
+/* 入场时序 */
+.greeting { animation: fade-down 0.6s var(--ease) 0.05s backwards; }
+.clock    { animation: fade-down 0.6s var(--ease) 0.15s backwards; }
+.date-info{ animation: fade-down 0.6s var(--ease) 0.25s backwards; }
+.search-wrap { animation: fade-up 0.7s var(--ease) 0.35s backwards; }
+.top-bar { animation: fade-down 0.5s var(--ease) backwards; }
+.bookmarks-section { animation: fade-up 0.6s var(--ease) 0.40s backwards; }
+.floating-tools { animation: fade-in 0.6s var(--ease) 0.5s backwards; }
+
+@keyframes fade-down {
+  from { opacity: 0; transform: translateY(-15px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* 时钟数字呼吸 */
+.clock-hm, .clock-s {
+  display: inline-block;
+}
+.clock-s {
+  animation: pulse-soft 2s var(--ease) infinite;
+}
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(0.96); }
+}
+
+/* 天气图标动画 */
+.weather-icon svg { animation: float-soft 3s ease-in-out infinite; }
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* 雨 / 雪 动画（用于天气图标） */
+@keyframes rain-drop {
+  0% { transform: translateY(-4px); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(8px); opacity: 0; }
+}
+@keyframes snow-spin {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}
+
+/* 涟漪 */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c1) 0%, transparent 70%);
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  animation: ripple-spread 0.7s var(--ease) forwards;
+}
+@keyframes ripple-spread {
+  to {
+    transform: translate(-50%, -50%) scale(8);
+    opacity: 0;
+  }
+}
+
+/* 视差 */
+#app {
+  transition: transform 0.4s var(--ease);
+}
+
+/* 设置抽屉开关 + 模态开关过渡已在 components.css */
+
+/* —— 节日彩蛋粒子 —— */
+.festival-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 90;
+  animation: festival-fall linear forwards;
+}
+@keyframes festival-fall {
+  0% { transform: translateY(-20px) rotate(0); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0.8; }
+}
+
+/* —— 签到印章弹出 —— */
+@keyframes stamp-pop {
+  0%   { transform: scale(0) rotate(-30deg); opacity: 0; }
+  60%  { transform: scale(1.2) rotate(5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+.checkin-day.just-stamped {
+  animation: stamp-pop 0.6s var(--ease-bounce) forwards;
+}
+
+/* —— 时钟数字切换闪烁 —— */
+.clock.tick { animation: tick-flash 0.15s; }
+@keyframes tick-flash {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.3); }
+}
+
+/* —— 风力指数条幅动效 —— */
+.stat-num.wind {
+  background-size: 200% 100%;
+  animation: wind-flow 4s ease-in-out infinite;
+}
+@keyframes wind-flow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* —— 按钮 hover 微抖动 —— */
+.icon-btn:active, .btn:active, .tool-btn:active {
+  transform: scale(0.92);
+}
+
+/* —— 极简模式切换淡入淡出 —— */
+body { transition: opacity 0.4s ease; }
+
+/* —— 滚动浮入 —— */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s var(--ease);
+}
+.reveal.shown { opacity: 1; transform: translateY(0); }
+
+/* —— 雷达扫描 —— */
+.weather-icon .sun-rays {
+  transform-origin: center;
+  animation: spin-slow 12s linear infinite;
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+/* —— 番茄钟呼吸 —— */
+.pomodoro-display.running .pomodoro-time {
+  animation: pulse-soft 3s var(--ease) infinite;
+}
+
+/* —— 加载点 —— */
+.loading-dots::after {
+  content: '...';
+  animation: dots 1.4s steps(4) infinite;
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+}
+@keyframes dots {
+  0%   { content: ''; }
+  25%  { content: '.'; }
+  50%  { content: '..'; }
+  75%  { content: '...'; }
+  100% { content: ''; }
+}
+
+/* —— 视差深色叠加层过渡 —— */
+.bg-color-temp {
+  transition: background 2.5s var(--ease);
+}
+
+/* —— 选中书签的描边 —— */
+.bookmark-item:active { transform: scale(0.96); }

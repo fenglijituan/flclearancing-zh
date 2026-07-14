@@ -1,0 +1,37 @@
+# —— 系统 / 编辑器 ——
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# —— Node / 构建产物 ——
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# —— 打包产物 ——
+*.crx
+*.pem
+*.zip
+release/
+dist/
+build/
+
+# —— 本地测试 ——
+test-server.js
+test-assets.js
+*.log
+
+# —— 备份 ——
+*.bak
+*.tmp
+
+# —— Trae 文档（开发期产物，不入库） ——
+.trae/

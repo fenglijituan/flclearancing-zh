@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "风力清新狂",
+  "version": "1.0.0",
+  "description": "清新治愈的新标签页：壁纸/天气/书签/待办/白噪音/番茄钟/统计",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": ["storage", "geolocation", "bookmarks"],
+  "host_permissions": [
+    "https://picsum.photos/*",
+    "https://source.unsplash.com/*",
+    "https://api.open-meteo.com/*",
+    "https://geocoding-api.open-meteo.com/*",
+    "https://www.google.com/*",
+    "https://www.bing.com/*",
+    "https://www.baidu.com/*",
+    "https://duckduckgo.com/*"
+  ],
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "action": {
+    "default_title": "风力清新狂"
+  }
+}
